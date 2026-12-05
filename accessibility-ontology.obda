@@ -1,0 +1,62 @@
+[PrefixDeclaration]
+:		http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#
+owl:		http://www.w3.org/2002/07/owl#
+rdf:		http://www.w3.org/1999/02/22-rdf-syntax-ns#
+xml:		http://www.w3.org/XML/1998/namespace
+xsd:		http://www.w3.org/2001/XMLSchema#
+obda:		https://w3id.org/obda/vocabulary#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+
+[MappingDeclaration] @collection [[
+mappingId	map-commune
+target		:commune/{code_insee} a :Commune ; :nomCommune {nom_commune}^^xsd:string ; :codePostal {code_postal}^^xsd:string .
+source		SELECT
+			trim(code_insee)::text AS code_insee,
+			trim(nom_commune)::text AS nom_commune,
+			trim(code_postal)::text AS code_postal
+			FROM commune
+			WHERE code_insee IS NOT NULL
+			  AND nom_commune IS NOT NULL
+			  AND code_postal IS NOT NULL
+
+mappingId	map-etablissement
+target		:etablissement/{id} a :Etablissement ; :nomEtablissement {nom}^^xsd:string ; :estSitueDans :commune/{code_insee} .
+source		SELECT
+			id::text AS id,
+			trim(nom)::text AS nom,
+			trim(code_insee)::text AS code_insee
+			FROM etablissement
+			WHERE id IS NOT NULL
+			  AND nom IS NOT NULL
+			  AND trim(nom) <> ''
+			  AND code_insee IS NOT NULL
+			  AND trim(code_insee) <> ''
+
+mappingId	map-etablissement-activite
+target		:etablissement/{id} :activite {activite}^^xsd:string .
+source		SELECT
+			id::text AS id,
+			trim(activite)::text AS activite
+			FROM etablissement
+			WHERE id IS NOT NULL
+			  AND activite IS NOT NULL
+			  AND trim(activite) <> ''
+
+mappingId	map-guidage-balise
+target		:etablissement/{id_erp} :aBandeGuidage {bande_guidage_bool}^^xsd:boolean ; :aBaliseSonore {balise_sonore_bool}^^xsd:boolean .
+source		SELECT
+			id_erp::text AS id_erp,
+			(lower(trim(bande_guidage)) = 'true')::boolean AS bande_guidage_bool,
+			(lower(trim(balise_sonore)) = 'true')::boolean AS balise_sonore_bool
+			FROM accessibilite_visuelle
+			WHERE id_erp IS NOT NULL
+
+mappingId	map-audiodescription
+target		:etablissement/{id_erp} :aAudiodescription {audiodescription_bool}^^xsd:boolean .
+source		SELECT
+			id_erp::text AS id_erp,
+			(lower(trim(audiodescription)) = 'true')::boolean AS audiodescription_bool
+			FROM accessibilite_visuelle
+			WHERE id_erp IS NOT NULL
+			  AND lower(trim(audiodescription)) IN ('true', 'false')
+]]

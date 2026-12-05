@@ -1,0 +1,69 @@
+Elle récupère jusqu'à 50 établissements (:Etablissement) avec leur nom, activité et commune (nom + code postal) via des OPTIONAL (sans faire échouer une ligne si une info manque), tout en laissant vides ?bandeGuidage, ?baliseSonore et ?audiodescription (absentes du WHERE pour éviter l'erreur de type SQL dans Ontop).
+
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?erp ?nom ?activite ?commune ?nomCommune ?codePostal ?bandeGuidage ?baliseSonore ?audiodescription
+WHERE {
+  ?erp a :Etablissement .
+  OPTIONAL { ?erp :nomEtablissement ?nom . }
+  OPTIONAL { ?erp :activite ?activite . }
+  OPTIONAL {
+    ?erp :estSitueDans ?commune .
+    OPTIONAL { ?commune :nomCommune ?nomCommune . }
+    OPTIONAL { ?commune :codePostal ?codePostal . }
+  }
+ 
+}
+LIMIT 50
+
+-------------------------------------------
+
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?commune ?nomCommune ?codePostal
+WHERE {
+  ?commune a :Commune ;
+           :nomCommune ?nomCommune ;
+           :codePostal ?codePostal .
+}
+LIMIT 20
+
+
+-------------------------------------------------------------------------------
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?erp ?nom ?commune
+WHERE {
+  ?erp a :Etablissement ;
+       :nomEtablissement ?nom ;
+       :estSitueDans ?commune .
+}
+LIMIT 20
+------------------------------------------------------------
+
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?erp ?nom ?commune
+WHERE {
+  ?erp a :Etablissement ;
+       :nomEtablissement ?nom ;
+       :estSitueDans ?commune .
+}
+LIMIT 20
+-------------------------------------------------------------------
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?erp ?bandeGuidage ?baliseSonore
+WHERE {
+  ?erp :aBandeGuidage ?bandeGuidage ;
+       :aBaliseSonore ?baliseSonore .
+}
+LIMIT 20
+---------------------------------------------------------------------
+PREFIX : <http://www.sendhilvelan.randon.org/nfe101/accessibilite-visuelle#>
+
+SELECT ?erp ?audiodescription
+WHERE {
+  ?erp :aAudiodescription ?audiodescription .
+}
+LIMIT 20
